@@ -1,3 +1,4 @@
+
 import os
 import asyncio
 from aiogram import Bot, Dispatcher, types
@@ -8,13 +9,15 @@ from aiogram.utils.keyboard import (
     InlineKeyboardBuilder
 )
 
-TOKEN = "9057846602:AAHzaJQq_G2k2hlILxuof1UEe0I2f4_kP7M"
+TOKEN = os.getenv("TOKEN")
+if not TOKEN:
+    raise RuntimeError("Не задан TOKEN в Render")
+
 ADMIN_ID = 8798285269
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
-# ID клиента, которому сейчас отвечает оператор
 reply_to_client_id = None
 
 
@@ -43,13 +46,13 @@ async def start(message: types.Message):
     )
 
 
-# Нажатие клиентом кнопки связи
+# Клиент нажал кнопку связи
 @dp.message(lambda message: message.text == "Связаться с оператором")
 async def contact_operator(message: types.Message):
     await message.answer("Напишите ваше сообщение оператору.")
 
 
-# Нажатие оператором кнопки Ответить
+# Оператор нажал Ответить
 @dp.callback_query(lambda c: c.data and c.data.startswith("reply:"))
 async def reply_button(callback: types.CallbackQuery):
 
@@ -67,7 +70,7 @@ async def reply_button(callback: types.CallbackQuery):
     )
 
 
-# Все текстовые сообщения
+# Обработка сообщений
 @dp.message()
 async def messages(message: types.Message):
 
